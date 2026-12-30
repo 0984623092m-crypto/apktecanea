@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+.env
+*.jks
+*.keystore
+key.properties
+node_modules/
+deno.lock
