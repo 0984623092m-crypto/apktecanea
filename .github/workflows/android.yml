@@ -21,7 +21,19 @@ jobs:
           flutter create --platforms=android --org edu.college --project-name college_app .
           rm -f test/widget_test.dart
           # صلاحية الإنترنت لا تُضاف تلقائياً لنسخة release
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          manifest=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<manifest |<manifest xmlns:tools="http://schemas.android.com/tools" |' $manifest
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application|' $manifest
+          # open_filex يضيف صلاحيات تخزين لا يحتاجها التطبيق
+          for p in READ_EXTERNAL_STORAGE READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_AUDIO; do
+            sed -i "s|<application|<uses-permission android:name=\"android.permission.$p\" tools:node=\"remove\"/>\n    <application|" $manifest
+          done
+          # تتطلبه مكتبة الإشعارات
+          cat >> android/app/build.gradle.kts <<'GRADLE'
+
+          android { compileOptions { isCoreLibraryDesugaringEnabled = true } }
+          dependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") }
+          GRADLE
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
