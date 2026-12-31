@@ -73,6 +73,7 @@ ThemeData _theme({
     primary: primary,
     onPrimary: onPrimary,
     surface: background,
+    onSurface: brightness == Brightness.light ? navy : null,
     error: status.danger,
     outlineVariant: border,
   );
