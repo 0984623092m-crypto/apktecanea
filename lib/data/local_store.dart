@@ -4,11 +4,12 @@ import 'sync_engine.dart';
 
 class HiveStore implements LocalStore {
   static const settingsBox = 'settings';
+  static const attendanceBox = 'attendance'; // لا يُمسح عند الخروج، مفتاحه لكل مستخدم
   static const _metaBox = 'sync_meta';
   static final _tables = ['departments', ...syncedTables.keys];
 
   static Future<void> open() async {
-    for (final name in [settingsBox, _metaBox, ..._tables]) {
+    for (final name in [settingsBox, attendanceBox, _metaBox, ..._tables]) {
       await Hive.openBox(name);
     }
   }
@@ -17,7 +18,7 @@ class HiveStore implements LocalStore {
   Future<void> write(
     String table, {
     bool replace = false,
-    Map<String, Row> upserts = const {},
+    Map<String, Json> upserts = const {},
     List<String> deletes = const [],
   }) async {
     final box = Hive.box(table);
@@ -28,7 +29,7 @@ class HiveStore implements LocalStore {
     );
   }
 
-  List<Row> rows(String table) => Hive.box(table).values.map((v) => Row.from(v as Map)).toList();
+  List<Json> rows(String table) => Hive.box(table).values.map((v) => Json.from(v as Map)).toList();
 
   @override
   String? readMeta(String key) => Hive.box(_metaBox).get(key) as String?;

@@ -150,7 +150,7 @@ reset role;
 
 -- ===== admin =====
 select t.login('admin1'); set role authenticated;
-select t.allowed('admin adds subject in own dept', $q$ insert into public.subjects (department_id, year_number, semester, name) values (1,4,1,'n') $q$);
+select t.denied('admin cannot add subject', $q$ insert into public.subjects (department_id, year_number, semester, name) values (1,4,1,'n') $q$);
 select t.denied('admin blocked in other dept', $q$ insert into public.subjects (department_id, year_number, semester, name) values (2,4,1,'n') $q$);
 select t.allowed('admin promotes supervisor in dept', $q$ update public.profiles set role = 'supervisor' where university_id = 'stu12' $q$);
 select t.denied('admin cannot grant admin', $q$ update public.profiles set role = 'admin' where university_id = 'stu11' $q$);
@@ -190,4 +190,15 @@ do $$ begin
   assert (select count(*) from public.sync_deletions where table_name = 'files') = 1;
   assert (select count(*) from public.sync_deletions where table_name = 'subjects') = 1;
 end $$;
+set role anon;
+do $$ begin assert public.approval_status('00000000-0000-0000-0000-000000000000') is null; end $$;
+reset role;
+select t.login('owner'); set role authenticated;
+select t.allowed('owner adds subject', $q$ insert into public.subjects (department_id, year_number, semester, name) values (2,3,1,'x') $q$);
+select t.allowed('owner renames subject', $q$ update public.subjects set name = 'y' where name = 'x' $q$);
+select t.denied('blank subject name', $q$ update public.subjects set name = '  ' where name = 'y' $q$);
+select t.allowed('owner deletes subject', $q$ delete from public.subjects where name = 'y' $q$);
+reset role;
+\i :demo
+do $$ begin assert (select count(*) from public.schedule_entries e join public.subjects s on s.id = e.subject_id where s.name like '%(تجريبي)') = 20; end $$;
 \echo ALL TESTS PASSED

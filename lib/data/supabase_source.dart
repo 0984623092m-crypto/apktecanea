@@ -8,7 +8,7 @@ class SupabaseSource implements RemoteSource {
   final SupabaseClient client;
 
   @override
-  Future<List<Row>> fetch(
+  Future<List<Json>> fetch(
     String table, {
     String? column,
     DateTime? since,

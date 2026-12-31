@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'file_store.dart';
 import 'local_store.dart';
 import 'supabase_source.dart';
 import 'sync_engine.dart';
@@ -10,6 +12,39 @@ final storeProvider = Provider((ref) => HiveStore());
 final syncProvider = Provider(
   (ref) => SyncEngine(SupabaseSource(ref.watch(supabaseProvider)), ref.watch(storeProvider)),
 );
+
+final fileStoreProvider = FutureProvider((ref) => FileStore.open());
+
+/// يزداد عند تغير البيانات المحلية كي تُعاد قراءتها
+class Revision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final revisionProvider = NotifierProvider<Revision, int>(Revision.new);
+
+/// مزامنة ثم تحديث الشاشات. تعيد false عند الفشل
+Future<bool> runSync(WidgetRef ref, User user, {bool force = false}) async {
+  final engine = ref.read(syncProvider);
+  final revision = ref.read(revisionProvider.notifier);
+  try {
+    await engine.sync('${user.id}:${Claims.of(user).scope}', force: force);
+    return true;
+  } catch (e) {
+    debugPrint('sync failed: $e');
+    return false;
+  } finally {
+    revision.bump();
+  }
+}
+
+/// اختيارات الفئات: المادة ثم الفئة
+Map<String, String> myGroups(HiveStore store) => {
+  for (final r in store.rows('student_subject_groups'))
+    r['subject_id'] as String: r['group_id'] as String,
+};
 
 final _authEvents = StreamProvider((ref) => ref.watch(supabaseProvider).auth.onAuthStateChange);
 

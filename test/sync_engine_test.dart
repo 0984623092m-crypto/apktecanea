@@ -3,12 +3,12 @@ import 'package:college_app/data/version.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeRemote implements RemoteSource {
-  final tables = <String, List<Row>>{};
+  final tables = <String, List<Json>>{};
   bool offline = false;
   int calls = 0;
 
   @override
-  Future<List<Row>> fetch(
+  Future<List<Json>> fetch(
     String table, {
     String? column,
     DateTime? since,
@@ -26,14 +26,14 @@ class FakeRemote implements RemoteSource {
 }
 
 class FakeStore implements LocalStore {
-  final data = <String, Map<String, Row>>{};
+  final data = <String, Map<String, Json>>{};
   final meta = <String, String>{};
 
   @override
   Future<void> write(
     String table, {
     bool replace = false,
-    Map<String, Row> upserts = const {},
+    Map<String, Json> upserts = const {},
     List<String> deletes = const [],
   }) async {
     final t = data.putIfAbsent(table, () => {});
@@ -49,7 +49,7 @@ class FakeStore implements LocalStore {
   Future<void> writeMeta(String key, String value) async => meta[key] = value;
 }
 
-Row file(String id, String at) => {'id': id, 'updated_at': at};
+Json file(String id, String at) => {'id': id, 'updated_at': at};
 
 void main() {
   late FakeRemote remote;

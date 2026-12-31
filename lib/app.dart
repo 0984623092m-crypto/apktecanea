@@ -7,7 +7,7 @@ import 'core/theme_mode.dart';
 import 'data/providers.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/pending_screen.dart';
-import 'features/home/home_screen.dart';
+import 'features/home/shell.dart';
 
 class CollegeApp extends ConsumerWidget {
   const CollegeApp({super.key});
@@ -29,7 +29,7 @@ class CollegeApp extends ConsumerWidget {
       home: switch (session) {
         null => const LoginScreen(),
         final s when Claims.of(s.user).isPending => const PendingScreen(),
-        final s => HomeScreen(user: s.user),
+        final s => Shell(user: s.user),
       },
     );
   }

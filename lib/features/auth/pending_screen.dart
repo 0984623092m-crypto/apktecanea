@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/notifications.dart';
 import '../../data/providers.dart';
 import 'auth_common.dart';
 
@@ -16,10 +17,33 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
   String? _message;
   bool _busy = false;
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    // عند فتح الإشعار والعودة إلى التطبيق
+    _lifecycle = AppLifecycleListener(onResume: _check);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _watch();
+      _check();
+    });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _watch() async {
+    final uid = ref.read(sessionProvider)?.user.id;
+    if (uid == null) return;
+    try {
+      await startApprovalWatch(uid);
+    } catch (e) {
+      debugPrint('approval watch failed: $e');
+    }
   }
 
   /// تجديد الرمز يجلب الدور الجديد بعد الموافقة
@@ -51,7 +75,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
               const Icon(Icons.hourglass_top, size: 64),
               const SizedBox(height: 16),
               const Text(
-                'حسابك بانتظار موافقة مشرف السنة',
+                'حسابك بانتظار موافقة مشرف السنة\nسيصلك إشعار عند قبوله',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),

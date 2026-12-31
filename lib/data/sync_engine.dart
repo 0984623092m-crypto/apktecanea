@@ -1,10 +1,10 @@
 // محرك Delta Sync. بلا أي اعتماد على Flutter أو Supabase كي يُختبر وحده.
 
-typedef Row = Map<String, dynamic>;
+typedef Json = Map<String, dynamic>;
 
 abstract class RemoteSource {
   /// صفوف [table] مرتبة، التي [column] فيها أحدث من [since] (أو الكل)
-  Future<List<Row>> fetch(
+  Future<List<Json>> fetch(
     String table, {
     String? column,
     DateTime? since,
@@ -17,7 +17,7 @@ abstract class LocalStore {
   Future<void> write(
     String table, {
     bool replace = false,
-    Map<String, Row> upserts = const {},
+    Map<String, Json> upserts = const {},
     List<String> deletes = const [],
   });
   String? readMeta(String key);
@@ -111,7 +111,7 @@ class SyncEngine {
       DateTime.tryParse(local.readMeta('since:$table') ?? '')?.subtract(overlap);
 
   /// العلامة من توقيت السيرفر لا من ساعة الهاتف
-  Future<void> _advance(String table, String column, List<Row> rows) async {
+  Future<void> _advance(String table, String column, List<Json> rows) async {
     if (rows.isEmpty) return;
     final newest = rows
         .map((r) => DateTime.parse(r[column] as String))
@@ -119,8 +119,8 @@ class SyncEngine {
     await local.writeMeta('since:$table', newest.toUtc().toIso8601String());
   }
 
-  Future<List<Row>> _fetchAll(String table, String? column, DateTime? since) async {
-    final all = <Row>[];
+  Future<List<Json>> _fetchAll(String table, String? column, DateTime? since) async {
+    final all = <Json>[];
     while (true) {
       final page = await remote.fetch(
         table,
