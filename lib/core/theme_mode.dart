@@ -9,7 +9,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   Box get _box => Hive.box(HiveStore.settingsBox);
 
   @override
-  ThemeMode build() => ThemeMode.values.asNameMap()[_box.get('theme')] ?? ThemeMode.system;
+  ThemeMode build() => ThemeMode.values.asNameMap()[_box.get('theme')] ?? ThemeMode.light;
 
   void set(ThemeMode mode) {
     state = mode;

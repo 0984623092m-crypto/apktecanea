@@ -26,27 +26,32 @@ class StatusColors extends ThemeExtension<StatusColors> {
         );
 }
 
+/// ألوان الهوية، ومنها تتغير ألوان التطبيق كلها
+const navy = Color(0xFF0F2A4A);
+const navyDeep = Color(0xFF081A31);
+const gold = Color(0xFFD9AE5F);
+
 final darkTheme = _theme(
   brightness: Brightness.dark,
-  background: const Color(0xFF0B0F14),
-  card: const Color(0xFF161B22),
-  border: const Color(0xFF262C36),
-  primary: const Color(0xFF22C55E),
-  onPrimary: const Color(0xFF052E16),
+  background: const Color(0xFF0B1220),
+  card: const Color(0xFF141D2E),
+  border: const Color(0xFF3D3524),
+  primary: gold,
+  onPrimary: navyDeep,
   status: const StatusColors(
     warning: Color(0xFFF59E0B),
     danger: Color(0xFFEF4444),
-    info: Color(0xFF3B82F6),
+    info: Color(0xFF60A5FA),
   ),
 );
 
 // درجات أغمق في النهاري كي تبقى مقروءة على الخلفية الفاتحة
 final lightTheme = _theme(
   brightness: Brightness.light,
-  background: const Color(0xFFF5F7F9),
+  background: const Color(0xFFF7F8FB),
   card: Colors.white,
-  border: const Color(0xFFE2E8F0),
-  primary: const Color(0xFF15803D),
+  border: const Color(0xFFEADFC8),
+  primary: const Color(0xFF8A621A), // ذهبي غامق ليُقرأ على الأبيض
   onPrimary: Colors.white,
   status: const StatusColors(
     warning: Color(0xFFB45309),

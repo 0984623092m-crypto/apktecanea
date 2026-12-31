@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'file_store.dart';
 import 'local_store.dart';
+import 'schedule_logic.dart';
 import 'supabase_source.dart';
 import 'sync_engine.dart';
 
@@ -38,6 +39,26 @@ Future<bool> runSync(WidgetRef ref, User user, {bool force = false}) async {
   } finally {
     revision.bump();
   }
+}
+
+/// صفوف مواد قسم وسنة المستخدم وفئته (المالك والإداري يرون أكثر من ذلك)
+({Map<String, Item> subjects, List<Item> Function(String table) rows}) myStudy(
+  HiveStore store,
+  Claims claims,
+) {
+  final subjects = {
+    for (final s in store.rows('subjects'))
+      if (s['department_id'] == claims.departmentId && s['year_number'] == claims.yearNumber)
+        s['id'] as String: s,
+  };
+  final groups = myGroups(store);
+  return (
+    subjects: subjects,
+    rows: (table) => store
+        .rows(table)
+        .where((r) => subjects.containsKey(r['subject_id']) && visibleFor(r, groups))
+        .toList(),
+  );
 }
 
 /// اختيارات الفئات: المادة ثم الفئة

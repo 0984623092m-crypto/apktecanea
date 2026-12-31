@@ -22,11 +22,13 @@ class _SubjectDialog extends StatefulWidget {
 
 class _SubjectDialogState extends State<_SubjectDialog> {
   late final _name = TextEditingController(text: widget.subject?['name'] as String?);
+  late final _code = TextEditingController(text: widget.subject?['code'] as String?);
   late int _semester = widget.subject?['semester'] as int? ?? 1;
 
   @override
   void dispose() {
     _name.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -42,6 +44,11 @@ class _SubjectDialogState extends State<_SubjectDialog> {
             autofocus: true,
             maxLength: 80,
             decoration: const InputDecoration(labelText: 'اسم المادة'),
+          ),
+          TextField(
+            controller: _code,
+            maxLength: 12,
+            decoration: const InputDecoration(labelText: 'رمز المادة (اختياري)'),
           ),
           DropdownButtonFormField<int>(
             initialValue: _semester,
@@ -60,7 +67,12 @@ class _SubjectDialogState extends State<_SubjectDialog> {
           onPressed: () {
             final name = _name.text.trim();
             if (name.isNotEmpty) {
-              Navigator.pop(context, {'name': name, 'semester': _semester});
+              final code = _code.text.trim();
+              Navigator.pop(context, {
+                'name': name,
+                'code': code.isEmpty ? null : code,
+                'semester': _semester,
+              });
             }
           },
           child: const Text('حفظ'),

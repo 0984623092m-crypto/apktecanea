@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/providers.dart';
+import '../events/events_screen.dart';
+import '../schedule/schedule_screen.dart';
 import '../subjects/subjects_screen.dart';
 import 'home_screen.dart';
+import 'nav_bar.dart';
 
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key, required this.user});
@@ -45,18 +48,19 @@ class _ShellState extends ConsumerState<Shell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          HomeScreen(user: widget.user, syncFailed: _syncFailed, onRefresh: refresh),
+          HomeScreen(
+            user: widget.user,
+            syncFailed: _syncFailed,
+            onRefresh: refresh,
+            onShowSchedule: () => setState(() => _tab = 1),
+          ),
+          ScheduleScreen(user: widget.user, onRefresh: refresh),
           SubjectsScreen(user: widget.user, onRefresh: refresh),
+          EventsScreen(onRefresh: refresh),
+          const Center(child: Text('مخطط الكلية قريباً')),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'الرئيسية'),
-          NavigationDestination(icon: Icon(Icons.menu_book), label: 'المواد'),
-        ],
-      ),
+      bottomNavigationBar: NavBar(selected: _tab, onSelected: (i) => setState(() => _tab = i)),
     );
   }
 }
