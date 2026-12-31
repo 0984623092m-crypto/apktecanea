@@ -3,6 +3,11 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 
+// تنزيلات GitHub محجوبة دون VPN، فتمر عبر وسيط Cloudflare
+const _proxy = 'https://crimson-dew-6c8e.0984623092m.workers.dev/';
+
+String downloadUrl(String url) => url.replaceFirst('https://github.com/', _proxy);
+
 /// ملفات PDF داخل مجلد التطبيق الخاص، دون صلاحيات تخزين
 class FileStore {
   FileStore._(this._root);
@@ -24,7 +29,7 @@ class FileStore {
     await _root.create(recursive: true);
     final part = '${target.path}.part';
     await Dio().download(
-      file['file_url'] as String,
+      downloadUrl(file['file_url'] as String),
       part,
       onReceiveProgress: (done, total) {
         if (total > 0) onProgress?.call(done / total);
