@@ -4,15 +4,18 @@ import 'package:flutter/material.dart';
 Future<Map<String, dynamic>?> showSubjectDialog(
   BuildContext context, {
   Map<String, dynamic>? subject,
+  int semester = 1,
 }) {
   return showDialog<Map<String, dynamic>>(
     context: context,
-    builder: (_) => _SubjectDialog(subject),
+    builder: (_) => _SubjectDialog(subject, semester),
   );
 }
 
 class _SubjectDialog extends StatefulWidget {
-  const _SubjectDialog(this.subject);
+  const _SubjectDialog(this.subject, this.semester);
+
+  final int semester;
 
   final Map<String, dynamic>? subject;
 
@@ -23,12 +26,14 @@ class _SubjectDialog extends StatefulWidget {
 class _SubjectDialogState extends State<_SubjectDialog> {
   late final _name = TextEditingController(text: widget.subject?['name'] as String?);
   late final _code = TextEditingController(text: widget.subject?['code'] as String?);
-  late int _semester = widget.subject?['semester'] as int? ?? 1;
+  late final _hours = TextEditingController(text: widget.subject?['credit_hours']?.toString());
+  late int _semester = widget.subject?['semester'] as int? ?? widget.semester;
 
   @override
   void dispose() {
     _name.dispose();
     _code.dispose();
+    _hours.dispose();
     super.dispose();
   }
 
@@ -36,6 +41,7 @@ class _SubjectDialogState extends State<_SubjectDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.subject == null ? 'مادة جديدة' : 'تعديل المادة'),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -49,6 +55,11 @@ class _SubjectDialogState extends State<_SubjectDialog> {
             controller: _code,
             maxLength: 12,
             decoration: const InputDecoration(labelText: 'رمز المادة (اختياري)'),
+          ),
+          TextField(
+            controller: _hours,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'الساعات المعتمدة (اختياري)'),
           ),
           DropdownButtonFormField<int>(
             initialValue: _semester,
@@ -72,6 +83,10 @@ class _SubjectDialogState extends State<_SubjectDialog> {
                 'name': name,
                 'code': code.isEmpty ? null : code,
                 'semester': _semester,
+                'credit_hours': switch (int.tryParse(_hours.text.trim())) {
+                  final h? when h >= 1 && h <= 12 => h,
+                  _ => null,
+                },
               });
             }
           },

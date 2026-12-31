@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/theme.dart';
+import '../../core/widgets/header_actions.dart';
+import '../../core/widgets/navy_header.dart';
 import '../../data/schedule_logic.dart';
 import '../schedule/lecture_card.dart';
 
@@ -14,9 +16,7 @@ class HomeHeader extends StatelessWidget {
     required this.now,
     required this.lecture,
     required this.subjectName,
-    required this.hasAlerts,
-    required this.onAccount,
-    required this.onBell,
+    required this.user,
     required this.onLecture,
   });
 
@@ -25,9 +25,7 @@ class HomeHeader extends StatelessWidget {
   final DateTime now;
   final Lecture? lecture;
   final String? subjectName;
-  final bool hasAlerts;
-  final VoidCallback onAccount;
-  final VoidCallback onBell;
+  final User user;
   final VoidCallback? onLecture;
 
   @override
@@ -35,111 +33,45 @@ class HomeHeader extends StatelessWidget {
     final first = name.trim().split(' ').first;
     // "الحيوية" تظهر "حيوية" كما في التصميم
     final short = department?.replaceFirst(RegExp('^ال'), '');
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Stack(
+    return NavyHeader(
+      overhang: 46,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Positioned.fill(
-            bottom: 46,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
-              child: const ColoredBox(
-                color: navyDeep,
-                child: Image(
-                  image: AssetImage('assets/images/dna.jpg'),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topRight,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  short ?? 'الكلية',
+                  style: const TextStyle(color: gold, fontSize: 32, fontWeight: FontWeight.bold),
                 ),
               ),
-            ),
+              HeaderActions(user: user),
+            ],
           ),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          short ?? 'الكلية',
-                          style: const TextStyle(
-                            color: gold,
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      _round(
-                        tooltip: 'الإشعارات',
-                        onTap: onBell,
-                        child: Badge(
-                          isLabelVisible: hasAlerts,
-                          backgroundColor: gold,
-                          smallSize: 9,
-                          child: const Icon(Icons.notifications_none, color: Colors.white),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _round(
-                        tooltip: 'حسابي',
-                        onTap: onAccount,
-                        ring: true,
-                        child: const Icon(Icons.person, color: Colors.white, size: 28),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 26),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        const TextSpan(
-                          text: 'أهلاً بك، ',
-                          style: TextStyle(color: gold),
-                        ),
-                        TextSpan(text: first),
-                      ],
-                    ),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'كلية الهندسة التقنية${short == null ? '' : '، $short'}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 15),
-                  ),
-                  const SizedBox(height: 20),
-                  _liveCard(),
-                ],
-              ),
+          const SizedBox(height: 26),
+          Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(
+                  text: 'أهلاً بك، ',
+                  style: TextStyle(color: gold),
+                ),
+                TextSpan(text: first),
+              ],
             ),
+            style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
           ),
+          Text(
+            'كلية الهندسة التقنية${short == null ? '' : '، $short'}',
+            style: const TextStyle(color: Colors.white70, fontSize: 15),
+          ),
+          const SizedBox(height: 20),
+          _liveCard(),
         ],
       ),
     );
   }
-
-  Widget _round({
-    required String tooltip,
-    required VoidCallback onTap,
-    required Widget child,
-    bool ring = false,
-  }) => Tooltip(
-    message: tooltip,
-    child: Material(
-      color: Colors.white.withValues(alpha: 0.10),
-      shape: CircleBorder(side: ring ? const BorderSide(color: gold, width: 2) : BorderSide.none),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: SizedBox.square(dimension: 48, child: Center(child: child)),
-      ),
-    ),
-  );
 
   Widget _liveCard() {
     final next = lecture;

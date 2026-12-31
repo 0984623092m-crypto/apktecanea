@@ -7,14 +7,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme.dart';
-import '../../core/theme_mode.dart';
 import '../schedule/lecture_card.dart';
 import 'home_header.dart';
 import '../../data/attendance.dart';
 import '../../data/providers.dart';
 import '../../data/schedule_logic.dart';
 import '../../data/version.dart';
-import '../admin/approvals_screen.dart';
 import '../subjects/subject_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -52,59 +50,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void dispose() {
     _clock.cancel();
     super.dispose();
-  }
-
-  void _showAccount() {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const ThemeSwitcher(),
-              ListTile(
-                leading: const Icon(Icons.logout),
-                title: const Text('تسجيل الخروج'),
-                onTap: () {
-                  Navigator.pop(context);
-                  signOut(ref);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showAlerts(List<String> alerts, bool canApprove) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            if (canApprove)
-              ListTile(
-                leading: const Icon(Icons.how_to_reg),
-                title: const Text('طلبات التسجيل'),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    this.context,
-                    MaterialPageRoute(builder: (_) => const ApprovalsScreen()),
-                  );
-                },
-              ),
-            for (final alert in alerts)
-              ListTile(leading: const Icon(Icons.notifications_none), title: Text(alert)),
-            if (alerts.isEmpty && !canApprove) const ListTile(title: Text('لا إشعارات')),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
@@ -148,11 +93,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         store.rows('departments').where((d) => d['id'] == claims.departmentId).firstOrNull?['name']
             as String?;
 
-    final alerts = [
-      for (final e in pinned) e['title'] as String,
-      if (exam != null) 'امتحان ${subjectName(exam)} قريباً',
-    ];
-
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: widget.onRefresh,
@@ -166,9 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               now: now,
               lecture: lecture,
               subjectName: lecture == null ? null : subjectName(lecture.entry),
-              hasAlerts: alerts.isNotEmpty,
-              onAccount: _showAccount,
-              onBell: () => _showAlerts(alerts, claims.canApprove),
+              user: widget.user,
               onLecture: lecture == null ? null : () => openSubject(lecture.entry),
             ),
             Padding(

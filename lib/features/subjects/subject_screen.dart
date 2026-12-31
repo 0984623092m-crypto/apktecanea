@@ -8,11 +8,7 @@ import '../../data/schedule_logic.dart';
 import 'attendance_card.dart';
 import 'pdf_screen.dart';
 
-const _sections = {
-  'exams': 'الدورات',
-  'practical': 'العملي والمخابر',
-  'theory': 'النظري والملخصات',
-};
+const _sections = {'theory': 'نظري', 'practical': 'عملي', 'exams': 'ملخصات ودورات'};
 
 class SubjectScreen extends ConsumerStatefulWidget {
   const SubjectScreen({super.key, required this.user, required this.subjectId});
@@ -166,7 +162,6 @@ class _SubjectScreenState extends ConsumerState<SubjectScreen> {
 
     return DefaultTabController(
       length: _sections.length,
-      initialIndex: 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(subject['name'] as String),

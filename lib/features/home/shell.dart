@@ -56,7 +56,7 @@ class _ShellState extends ConsumerState<Shell> {
           ),
           ScheduleScreen(user: widget.user, onRefresh: refresh),
           SubjectsScreen(user: widget.user, onRefresh: refresh),
-          EventsScreen(onRefresh: refresh),
+          EventsScreen(user: widget.user, onRefresh: refresh),
           const Center(child: Text('مخطط الكلية قريباً')),
         ],
       ),
