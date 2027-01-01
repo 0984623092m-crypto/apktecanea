@@ -12,9 +12,7 @@ import 'config.dart';
 final _notifications = FlutterLocalNotificationsPlugin();
 
 Future<void> _initNotifications() => _notifications.initialize(
-  settings: const InitializationSettings(
-    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-  ),
+  settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat')),
 );
 
 @pragma('vm:entry-point')
@@ -28,7 +26,7 @@ void approvalDispatcher() {
       await _initNotifications();
       await _notifications.show(
         id: 1,
-        title: 'تطبيق الكلية',
+        title: 'Techno',
         body: 'تم قبول طلبك، يمكنك الدخول الآن',
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(

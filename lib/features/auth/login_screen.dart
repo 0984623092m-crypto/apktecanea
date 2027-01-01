@@ -58,11 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 40),
               Icon(Icons.school, size: 72, color: theme.colorScheme.primary),
               const SizedBox(height: 12),
-              Text(
-                'تطبيق الكلية',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall,
-              ),
+              Text('Techno', textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 32),
               TextFormField(
                 controller: _id,

@@ -18,7 +18,7 @@ class CollegeApp extends ConsumerWidget {
     return MaterialApp(
       // مفتاح لكل مستخدم كي تُغلق الشاشات المفتوحة عند تبديل الحساب
       key: ValueKey(session?.user.id),
-      title: 'تطبيق الكلية',
+      title: 'Techno',
       debugShowCheckedModeBanner: false,
       theme: lightTheme,
       darkTheme: darkTheme,
