@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme_mode.dart';
 import '../../data/providers.dart';
 import 'auth_common.dart';
+import 'auth_widgets.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -48,50 +49,91 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final titleColor = theme.brightness == Brightness.light
+        ? const Color(0xFF3A2708)
+        : theme.colorScheme.onSurface;
     return Scaffold(
       body: SafeArea(
         child: Form(
           key: _form,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              const SizedBox(height: 40),
-              Icon(Icons.school, size: 72, color: theme.colorScheme.primary),
-              const SizedBox(height: 12),
-              Text('Techno', textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 32),
-              TextFormField(
-                controller: _id,
-                decoration: const InputDecoration(labelText: 'الرقم الجامعي'),
-                validator: validateUniversityId,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _password,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'كلمة المرور'),
-                validator: validatePassword,
-                onFieldSubmitted: (_) => _busy ? null : _submit(),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'جارٍ الدخول…' : 'تسجيل الدخول'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RegisterScreen()),
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 32),
+                        Center(child: Image.asset('assets/images/logo.png', height: 132)),
+                        const SizedBox(height: 8),
+                        Text(
+                          'كلية الهندسة التقنية',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: titleColor,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'Techno FBE',
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(
+                            color: theme.colorScheme.primary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        TextFormField(
+                          controller: _id,
+                          decoration: authDecoration(context, 'الرقم الجامعي'),
+                          validator: validateUniversityId,
+                        ),
+                        const SizedBox(height: 18),
+                        TextFormField(
+                          controller: _password,
+                          obscureText: true,
+                          decoration: authDecoration(context, 'كلمة المرور'),
+                          validator: validatePassword,
+                          onFieldSubmitted: (_) => _busy ? null : _submit(),
+                        ),
+                        if (_error != null) ...[
+                          const SizedBox(height: 12),
+                          Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+                        ],
+                        const SizedBox(height: 28),
+                        FilledButton(
+                          style: authButtonStyle,
+                          onPressed: _busy ? null : _submit,
+                          child: Text(_busy ? 'جارٍ الدخول…' : 'تسجيل الدخول'),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                          ),
+                          child: const Text('إنشاء حساب جديد', style: TextStyle(fontSize: 16)),
+                        ),
+                        const SizedBox(height: 32),
+                        const Center(child: ThemeSwitcher()),
+                      ],
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: DepartmentsFooter(),
+                    ),
+                  ],
                 ),
-                child: const Text('إنشاء حساب جديد'),
               ),
-              const SizedBox(height: 24),
-              const Center(child: ThemeSwitcher()),
-            ],
+            ),
           ),
         ),
       ),

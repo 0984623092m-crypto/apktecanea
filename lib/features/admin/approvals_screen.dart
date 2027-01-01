@@ -8,7 +8,7 @@ final _pendingProvider = FutureProvider.autoDispose(
   (ref) => ref
       .watch(supabaseProvider)
       .from('profiles')
-      .select('user_id, full_name, university_id, phone, year_number')
+      .select()
       .eq('is_approved', false)
       .order('full_name', ascending: true),
 );
@@ -65,7 +65,8 @@ class ApprovalsScreen extends ConsumerWidget {
                           child: ListTile(
                             title: Text(p['full_name'] as String),
                             subtitle: Text(
-                              '${p['university_id']} • سنة ${p['year_number']} • ${p['phone'] ?? ''}',
+                              '${p['university_id']} • سنة ${p['year_number']} • '
+                              '${p['email'] ?? p['phone'] ?? ''}',
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
