@@ -9,10 +9,6 @@ String? validateUniversityId(String? v) =>
 String? validatePassword(String? v) =>
     (v?.length ?? 0) >= 8 ? null : 'كلمة المرور 8 محارف على الأقل';
 
-String? validateEmail(String? v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v?.trim() ?? '')
-    ? null
-    : 'أدخل بريداً إلكترونياً صحيحاً';
-
 String authMessage(Object error) => switch (error) {
   AuthRetryableFetchException() => 'تحقق من اتصال الإنترنت',
   AuthException(code: 'invalid_credentials') => 'الرقم الجامعي أو كلمة المرور خطأ',
