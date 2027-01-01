@@ -28,6 +28,9 @@ jobs:
           for p in READ_EXTERNAL_STORAGE READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_AUDIO; do
             sed -i "s|<application|<uses-permission android:name=\"android.permission.$p\" tools:node=\"remove\"/>\n    <application|" $manifest
           done
+          # اسم التطبيق وأيقونته
+          sed -i 's|android:label="college_app"|android:label="Techno"|' $manifest
+          cp -r android_res/. android/app/src/main/res/
           # تتطلبه مكتبة الإشعارات
           cat >> android/app/build.gradle.kts <<'GRADLE'
 
