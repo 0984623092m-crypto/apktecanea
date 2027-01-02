@@ -33,6 +33,12 @@ class HomeHeader extends StatelessWidget {
     final first = name.trim().split(' ').first;
     // "الحيوية" تظهر "حيوية" كما في التصميم
     final short = department?.replaceFirst(RegExp('^ال'), '');
+    // قسم الأغذية وحده يُكتب باسمه الكامل كما في تصميمه
+    final suffix = switch (department) {
+      null => '',
+      'الأغذية' => '، قسم الأغذية',
+      _ => '، $short',
+    };
     return NavyHeader(
       overhang: 46,
       child: Column(
@@ -63,7 +69,7 @@ class HomeHeader extends StatelessWidget {
             style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold),
           ),
           Text(
-            'كلية الهندسة التقنية${short == null ? '' : '، $short'}',
+            'كلية الهندسة التقنية$suffix',
             style: const TextStyle(color: Colors.white70, fontSize: 15),
           ),
           const SizedBox(height: 20),
