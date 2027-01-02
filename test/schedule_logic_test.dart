@@ -19,6 +19,16 @@ void main() {
     expect(currentOrNext(<Item>[], thursday), null);
   });
 
+  test('study week and lecture status', () {
+    expect(studyWeek(thursday).first, DateTime(2026, 12, 27));
+    expect(studyWeek(thursday).last, DateTime(2027, 1, 1));
+    expect(studyWeek(DateTime(2027, 1, 2)).first, DateTime(2027, 1, 3));
+    final e = entries.first;
+    expect(lectureStatus(e, thursday, thursday), LectureStatus.upcoming);
+    expect(lectureStatus(e, thursday, DateTime(2026, 12, 31, 11)), LectureStatus.ongoing);
+    expect(lectureStatus(e, thursday, DateTime(2026, 12, 31, 12)), LectureStatus.done);
+  });
+
   test('group filtering', () {
     final row = <String, dynamic>{
       'subject_id': 's',

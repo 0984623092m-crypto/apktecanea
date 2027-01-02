@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/providers.dart';
 import '../events/events_screen.dart';
+import '../map/map_screen.dart';
 import '../schedule/schedule_screen.dart';
 import '../subjects/subjects_screen.dart';
 import 'home_screen.dart';
@@ -57,7 +58,7 @@ class _ShellState extends ConsumerState<Shell> {
           ScheduleScreen(user: widget.user, onRefresh: refresh),
           SubjectsScreen(user: widget.user, onRefresh: refresh),
           EventsScreen(user: widget.user, onRefresh: refresh),
-          const Center(child: Text('مخطط الكلية قريباً')),
+          MapScreen(user: widget.user),
         ],
       ),
       bottomNavigationBar: NavBar(selected: _tab, onSelected: (i) => setState(() => _tab = i)),

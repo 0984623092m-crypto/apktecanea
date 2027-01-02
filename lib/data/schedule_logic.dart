@@ -21,6 +21,21 @@ List<Item> entriesOn(List<Item> entries, DateTime date) =>
     entries.where((e) => e['day_of_week'] == dayIndex(date)).toList()
       ..sort((a, b) => (a['start_time'] as String).compareTo(b['start_time'] as String));
 
+/// أيام الأحد حتى الجمعة من الأسبوع الحالي، ويوم السبت يُعرض الأسبوع القادم
+List<DateTime> studyWeek(DateTime now) {
+  final toSunday = dayIndex(now) == 6 ? 1 : -dayIndex(now);
+  return [for (var i = 0; i < 6; i++) DateTime(now.year, now.month, now.day + toSunday + i)];
+}
+
+enum LectureStatus { done, ongoing, upcoming }
+
+LectureStatus lectureStatus(Item entry, DateTime date, DateTime now) {
+  if (!timeOn(date, entry['end_time'] as String).isAfter(now)) return LectureStatus.done;
+  return timeOn(date, entry['start_time'] as String).isAfter(now)
+      ? LectureStatus.upcoming
+      : LectureStatus.ongoing;
+}
+
 class Lecture {
   const Lecture(this.entry, this.start, this.end, this.ongoing);
 

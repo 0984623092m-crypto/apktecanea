@@ -34,6 +34,7 @@ flutter:
   assets:
     - assets/images/dna.jpg
     - assets/images/leaf.jpg
+    - assets/images/wheat.jpg
     - assets/images/logo.png
   fonts:
     - family: Cairo
